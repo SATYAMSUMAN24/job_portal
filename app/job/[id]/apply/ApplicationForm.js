@@ -12,6 +12,7 @@ export default function ApplicationForm({ jobId, jobTitle }) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
+  const [messageType, setMessageType] = useState('');
 
   const handleChange = (e) => {
     setFormData({
@@ -37,13 +38,16 @@ export default function ApplicationForm({ jobId, jobTitle }) {
       const result = await response.json();
       
       if (response.ok) {
-        setSubmitMessage('Application submitted successfully!');
+        setSubmitMessage('🎉 Application submitted successfully! We will be in touch soon.');
+        setMessageType('success');
         setFormData({ name: '', email: '', location: '', jobId: jobId });
       } else {
-        setSubmitMessage(`Error: ${result.error || 'Failed to submit application'}`);
+        setSubmitMessage(`❌ Error: ${result.error || 'Failed to submit application'}`);
+        setMessageType('error');
       }
     } catch (error) {
-      setSubmitMessage('Error: Failed to submit application');
+      setSubmitMessage('❌ Error: Failed to submit application. Please try again.');
+      setMessageType('error');
       console.error('Submission error:', error);
     } finally {
       setIsSubmitting(false);
@@ -51,57 +55,65 @@ export default function ApplicationForm({ jobId, jobTitle }) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div className="form-group">
-        <label htmlFor="name">Full Name *</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
-      </div>
+    <div>
+      <form onSubmit={handleSubmit} className={isSubmitting ? 'loading' : ''}>
+        <div className="form-group">
+          <label htmlFor="name">Full Name *</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+            placeholder="Enter your full name"
+            disabled={isSubmitting}
+          />
+        </div>
 
-      <div className="form-group">
-        <label htmlFor="email">Email Address *</label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
-      </div>
+        <div className="form-group">
+          <label htmlFor="email">Email Address *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            placeholder="your.email@example.com"
+            disabled={isSubmitting}
+          />
+        </div>
 
-      <div className="form-group">
-        <label htmlFor="location">Location *</label>
-        <input
-          type="text"
-          id="location"
-          name="location"
-          value={formData.location}
-          onChange={handleChange}
-          required
-        />
-      </div>
+        <div className="form-group">
+          <label htmlFor="location">Location *</label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            value={formData.location}
+            onChange={handleChange}
+            required
+            placeholder="City, State/Country"
+            disabled={isSubmitting}
+          />
+        </div>
 
-      <input type="hidden" name="jobId" value={jobId} />
-
-      <button type="submit" className="btn" disabled={isSubmitting}>
-        {isSubmitting ? 'Submitting...' : 'Submit Application'}
-      </button>
+        <button 
+          type="submit" 
+          className="btn" 
+          disabled={isSubmitting}
+          style={{ width: '100%', fontSize: '1.1rem', padding: '1rem' }}
+        >
+          {isSubmitting ? '⏳ Submitting Application...' : `🚀 Apply for ${jobTitle}`}
+        </button>
+      </form>
 
       {submitMessage && (
-        <p style={{ 
-          marginTop: '16px', 
-          color: submitMessage.includes('Error') ? '#dc3545' : '#28a745' 
-        }}>
+        <div className={`message ${messageType}`} style={{ marginTop: '1rem' }}>
           {submitMessage}
-        </p>
+        </div>
       )}
-    </form>
+    </div>
   );
 }

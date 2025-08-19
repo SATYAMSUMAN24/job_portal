@@ -5,7 +5,8 @@ import ApplicationForm from './ApplicationForm';
 import Link from 'next/link';
 
 export default async function JobApplication({ params }) {
-  const job = getJobById(params.id);
+  const resolvedParams = await params;
+  const job = getJobById(resolvedParams.id);
   
   if (!job) {
     notFound();
@@ -13,7 +14,7 @@ export default async function JobApplication({ params }) {
 
   return (
     <div className="container">
-      <Link href={`/job/${params.id}`} className="btn" style={{ marginBottom: '20px', display: 'inline-block' }}>
+      <Link href={`/job/${resolvedParams.id}`} className="btn" style={{ marginBottom: '20px', display: 'inline-block' }}>
         ← Back to Job Details
       </Link>
       
@@ -21,7 +22,7 @@ export default async function JobApplication({ params }) {
         <h1>Apply for {job.title}</h1>
         <p className="location">{job.company} - {job.location}</p>
         
-        <ApplicationForm jobId={params.id} jobTitle={job.title} />
+        <ApplicationForm jobId={resolvedParams.id} jobTitle={job.title} />
       </div>
     </div>
   );

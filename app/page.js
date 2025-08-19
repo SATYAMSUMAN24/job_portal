@@ -4,7 +4,8 @@ import JobCard from './components/JobCard';
 import FilterForm from './components/FilterForm';
 
 export default async function Home({ searchParams }) {
-  const { title = '', location = '' } = searchParams || {};
+  const params = await searchParams;
+  const { title = '', location = '' } = params || {};
   const jobs = getFilteredJobs(title, location);
 
   return (

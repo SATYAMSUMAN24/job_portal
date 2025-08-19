@@ -1,9 +1,7 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    appDir: true,
-  },
+  // Remove deprecated experimental.appDir as it's now default in Next.js 13+
 }
 
 module.exports = nextConfig

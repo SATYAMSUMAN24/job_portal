@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export default async function JobDetail({ params }) {
-  const job = getJobById(params.id);
+  const resolvedParams = await params;
+  const job = getJobById(resolvedParams.id);
   
   if (!job) {
     notFound();
@@ -28,7 +29,7 @@ export default async function JobDetail({ params }) {
           <p>{job.fullDescription}</p>
         </div>
         
-        <Link href={`/job/${job.id}/apply`} className="btn">
+        <Link href={`/job/${resolvedParams.id}/apply`} className="btn">
           Apply for this Job
         </Link>
       </div>
