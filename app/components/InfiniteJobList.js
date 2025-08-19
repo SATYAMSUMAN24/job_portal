@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import JobCard from './JobCard';
+import JobCardSkeleton from './JobCardSkeleton';
 
 export default function InfiniteJobList({ initialJobs, filters, sortBy, viewMode }) {
   const [jobs, setJobs] = useState(initialJobs.jobs || []);
@@ -45,38 +46,79 @@ export default function InfiniteJobList({ initialJobs, filters, sortBy, viewMode
     }
   }, [filters, sortBy, page, loading, hasMore]);
 
+  // Smooth scroll infinite loading
   useEffect(() => {
+    let timeoutId;
+    
     const handleScroll = () => {
-      if (
-        window.innerHeight + document.documentElement.scrollTop >=
-        document.documentElement.offsetHeight - 1000
-      ) {
-        loadMoreJobs();
+      // Clear previous timeout
+      if (timeoutId) {
+        clearTimeout(timeoutId);
       }
+      
+      // Debounce scroll events for better performance
+      timeoutId = setTimeout(() => {
+        const scrollHeight = document.documentElement.scrollHeight;
+        const scrollTop = document.documentElement.scrollTop;
+        const clientHeight = window.innerHeight;
+        
+        // Trigger loading when user is 800px from bottom for smoother experience
+        if (scrollTop + clientHeight >= scrollHeight - 800) {
+          loadMoreJobs();
+        }
+      }, 100);
     };
 
+    // Add smooth scroll behavior to html
+    document.documentElement.style.scrollBehavior = 'smooth';
+    
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+      // Reset scroll behavior
+      document.documentElement.style.scrollBehavior = 'auto';
+    };
   }, [loadMoreJobs]);
 
   return (
     <>
       <div className={`jobs-list ${viewMode}`}>
-        {jobs.map(job => (
-          <JobCard key={job.id} job={job} />
+        {jobs.map((job, index) => (
+          <div 
+            key={job.id} 
+            className="job-card-wrapper"
+            style={{
+              animationDelay: `${(index % 8) * 0.1}s`
+            }}
+          >
+            <JobCard job={job} />
+          </div>
         ))}
       </div>
       
       {loading && (
-        <div className="loading-indicator">
-          <div className="loading-spinner"></div>
-          <p>Loading more jobs...</p>
+        <div className={`jobs-list ${viewMode}`}>
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={`skeleton-${index}`} className="job-card-wrapper">
+              <JobCardSkeleton />
+            </div>
+          ))}
         </div>
       )}
       
       {!hasMore && jobs.length > 0 && (
         <div className="end-message">
           <p>🎉 You've seen all available jobs!</p>
+          <button 
+            className="btn secondary"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            ⬆️ Back to Top
+          </button>
         </div>
       )}
     </>

@@ -2,6 +2,7 @@
 import { getFilteredJobs } from '../lib/jobs';
 import InfiniteJobList from './components/InfiniteJobList';
 import FilterForm from './components/FilterForm';
+import ScrollProgress from './components/ScrollProgress';
 
 export default async function Home({ searchParams }) {
   const params = await searchParams;
@@ -34,8 +35,10 @@ export default async function Home({ searchParams }) {
   });
 
   return (
-    <div className="container">
-      <header className="header">
+    <>
+      <ScrollProgress />
+      <div className="container">
+        <header className="header">
         <h1>🚀 Job Board</h1>
         <p className="subtitle">Find your dream job today</p>
       </header>
@@ -70,5 +73,6 @@ export default async function Home({ searchParams }) {
         )}
       </div>
     </div>
+    </>
   );
 }
