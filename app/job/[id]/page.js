@@ -1,7 +1,7 @@
-
 import { getJobById } from '../../../lib/jobs';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import ShareButton from './ShareButton';
 
 export default async function JobDetail({ params }) {
   const resolvedParams = await params;
@@ -77,20 +77,7 @@ export default async function JobDetail({ params }) {
           <Link href={`/job/${job.id}/apply`} className="btn apply-btn">
             🚀 Apply Now
           </Link>
-          <button className="btn secondary share-btn" onClick={() => {
-            if (navigator.share) {
-              navigator.share({
-                title: `${job.title} at ${job.company}`,
-                text: job.description,
-                url: window.location.href
-              });
-            } else {
-              navigator.clipboard.writeText(window.location.href);
-              alert('Job link copied to clipboard!');
-            }
-          }}>
-            📤 Share Job
-          </button>
+          <ShareButton job={job} />
         </div>
       </div>
     </div>
